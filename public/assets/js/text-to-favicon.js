@@ -37,7 +37,10 @@
   if (!el.text) return;
 
   tabs.forEach((tab) => {
-    tab.addEventListener('click', () => switchTool(tab.dataset.toolTarget));
+    tab.addEventListener('click', () => {
+      switchTool(tab.dataset.toolTarget);
+      if (tab.closest('.wu-dock')) document.querySelector('.tool-switch').scrollIntoView({block:'start'});
+    });
   });
 
   const inputEvents = [
@@ -139,12 +142,13 @@
     tabs.forEach((tab) => {
       const active = tab.dataset.toolTarget === targetId;
       tab.classList.toggle('active', active);
-      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.setAttribute(tab.closest('.wu-dock') ? 'aria-pressed' : 'aria-selected', active ? 'true' : 'false');
     });
     document.body.classList.toggle('generator-open', targetId === 'generatorView');
     document.body.classList.toggle('image-open', targetId === 'imageView');
-    const hashes = { detectorView: '#detector', generatorView: '#text-to-favicon', imageView: '#image-to-favicon' };
-    history.replaceState(null, '', hashes[targetId] || '#detector');
+    const hashes = { detectorView: '', generatorView: '#text-to-favicon', imageView: '#image-to-favicon' };
+    const hash = hashes[targetId] || '';
+    if (location.hash !== hash) history.replaceState(history.state, '', location.pathname + location.search + hash);
     if (targetId === 'generatorView') renderPreviews();
   }
 
